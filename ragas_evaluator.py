@@ -27,12 +27,15 @@ def evaluate_response_quality(question: str, answer: str, contexts: List[str],
     if not RAGAS_AVAILABLE:
         return {"error": "RAGAS not available"}
 
-    if not question or not isinstance(question, str):
+    if not isinstance(question, str) or not question.strip():
         return {"error": "question must be a non-empty string"}
-    if not answer or not isinstance(answer, str):
+    if not isinstance(answer, str) or not answer.strip():
         return {"error": "answer must be a non-empty string"}
 
-    contexts = contexts or []
+    if contexts is None:
+        contexts = []
+    if not isinstance(contexts, list) or not all(isinstance(c, str) for c in contexts):
+        return {"error": "contexts must be a list of strings"}
 
     try:
         evaluator_llm = LangchainLLMWrapper(ChatOpenAI(model="gpt-4.1-mini"))
