@@ -33,9 +33,11 @@ def evaluate_response_quality(question: str, answer: str, contexts: List[str],
         return {"error": "answer must be a non-empty string"}
 
     if contexts is None:
-        contexts = []
+        return {"error": "retrieved context must contain text"}
     if not isinstance(contexts, list) or not all(isinstance(c, str) for c in contexts):
         return {"error": "contexts must be a list of strings"}
+    if len(contexts) == 0:
+        return {"error": "retrieved context must contain text"}
 
     try:
         evaluator_llm = LangchainLLMWrapper(ChatOpenAI(model="gpt-4.1-mini"))
