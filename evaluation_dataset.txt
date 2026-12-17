@@ -1,0 +1,86 @@
+# NASA Mission Intelligence Chat - Evaluation Dataset
+#
+# Sample questions used to test the RAG system, grouped by category per the
+# project rubric (overview, emergency, disaster analysis, crew, technical,
+# timeline). Each entry's "Expected answer" is a concise, source-grounded
+# reference derived directly from the mission documents in data_text/ - it is
+# the ground truth used for manual spot-checking and for the optional
+# reference-based RAGAS metrics (BLEU/ROUGE/context precision) in
+# batch_evaluate.py. The "System answer" / "RAGAS scores" lines below each
+# question are filled in from an actual run of the system (see
+# batch_evaluate.py output), not fabricated.
+#
+# Format: one block per question -> Category / Q / Expected answer /
+# System answer / RAGAS scores
+#
+# Observed finding (run with n_results=3, chunk_size=500/chunk_overlap=100):
+# 3 of 6 questions (Emergency, Disaster Analysis, Timeline) got
+# answer_relevancy=0.0 because the top-3 retrieved chunks were raw transcript
+# fragments (timestamps, callsigns, procedural chatter) that didn't contain
+# the specific narrative the question asked about, even though that
+# narrative exists elsewhere in the same source file. Rather than
+# hallucinate, the system correctly said it didn't have enough information
+# (per the system prompt's grounding instructions) - faithfulness stayed
+# high (0.71-1.0) even on these "I don't know" answers. This is a real
+# limitation of small-chunk semantic search over raw mission transcripts
+# (no curated summary documents exist in data_text/), not a bug: increasing
+# n_results/chunk_size, or adding a query-rewriting step, would likely
+# improve recall on these narrative-style questions - noted here as a
+# documented extension opportunity rather than fabricated away.
+
+## Category: Overview
+Q: What was the primary objective of the Apollo 11 mission?
+Expected answer: Apollo 11 was the first crewed mission to land astronauts on the Moon and return them safely to Earth, achieving the national goal (set by President Kennedy in 1961) of a crewed lunar landing before the end of the 1960s.
+System answer: The primary objective of the Apollo 11 mission was to perform a manned lunar landing and return safely to Earth. This is explicitly stated in Source 2, which references the NASA Headquarters document OMSF M-D MA 500-11, defining the single primary mission objective as the manned lunar landing and safe return. Additionally, Source 3 confirms that the mission accomplished the basic Apollo Program goal of landing two men on the lunar surface and returning them safely to Earth.
+RAGAS scores: answer_relevancy=1.000, faithfulness=1.000, bleu_score=0.042, rouge_score=0.267
+
+## Category: Emergency
+Q: What problems did Apollo 13 encounter during its mission?
+Expected answer: An oxygen tank in the Apollo 13 service module failed/exploded en route to the Moon, crippling the spacecraft's electrical power, oxygen supply, and propulsion systems and forcing the crew to abort the lunar landing and use the Lunar Module as a "lifeboat" to return to Earth.
+System answer: The provided NASA mission document excerpts do not contain specific information about the problems encountered by Apollo 13 during its mission. They mainly describe the spacecraft's distance from Earth, speed, and some operational details such as changing a lithium hydroxide canister and planning procedures prior to re-entry. Therefore, based on the given context, I cannot provide details on the problems Apollo 13 faced.
+RAGAS scores: answer_relevancy=0.000, faithfulness=1.000, bleu_score=0.008, rouge_score=0.195
+
+## Category: Disaster Analysis
+Q: What caused the Challenger disaster?
+Expected answer: The Space Shuttle Challenger (mission STS-51L) broke apart 73 seconds after liftoff on January 28, 1986, due to the failure of an O-ring seal in its right solid rocket booster, which was compromised by unusually cold launch-morning temperatures.
+System answer: The provided NASA mission documents do not explicitly state the cause of the Challenger disaster. The excerpts mention the launch from Kennedy Space Center, the impact in the ocean, and preliminary search results indicating no evidence of crew survival (Source 1). There is also mention of weather-related delays and concerns about ice buildup on the shuttle's external tank, which could pose a hazard by breaking off at lift-off and damaging the shuttle's heat protection (Sources 2 and 3). However, none of these excerpts directly identify the technical cause of the disaster.
+
+Therefore, based on the provided context, the specific cause of the Challenger disaster is not detailed.
+RAGAS scores: answer_relevancy=0.000, faithfulness=0.833, bleu_score=0.006, rouge_score=0.092
+
+## Category: Crew
+Q: Who were the crew members of the Challenger STS-51L mission?
+Expected answer: Commander Francis "Dick" Scobee, Pilot Michael Smith, Mission Specialists Judith Resnik, Ellison Onizuka, and Ronald McNair, Payload Specialist Gregory Jarvis, and Payload Specialist/teacher Christa McAuliffe.
+System answer: The crew members of the Challenger STS-51L mission were:
+
+- Commander Francis "Dick" Scobie (Dick Scobie)
+- Pilot Michael J. Smith
+- Mission Specialists Judy Resnick, Ronald McNair, Ellison Onizuka, and Gregory Jarvis
+- Payload Specialist Christa McAuliffe
+
+This information is based on the mission audio transcripts from the Challenger STS-51L mission documents [Source 1: Challenger - 109-AAG_STS-51L_Mission_Audio_transcript and Source 3: Challenger - 108-AAG_STS-51L_Mission_Audio_transcript].
+RAGAS scores: answer_relevancy=1.000, faithfulness=0.800, bleu_score=0.104, rouge_score=0.347
+
+## Category: Technical
+Q: What caused the Apollo 13 oxygen tank failure?
+Expected answer: Damaged wiring insulation inside the number 2 oxygen tank (from a prior ground-test mishap) short-circuited and ignited, causing the tank to rupture during a routine in-flight cryogenic stir, which also damaged the adjacent oxygen tank and venting line.
+System answer: The Apollo 13 oxygen tank failure was caused by the rupture of a burst disk in the supercritical helium tank. According to Source 2, the burst disk ruptured at about 180 hours into the mission when the pressure reached approximately 1937 pounds per square inch. The burst disk is designed to prevent the tank pressure from exceeding safe levels. If the disk had not ruptured, a backup procedure was in place to manually vent the tank. This rupture led to the loss of oxygen flow, as indicated in Source 1, where Houston communicates to Apollo 13 that they appear to be losing oxygen flow.
+RAGAS scores: answer_relevancy=1.000, faithfulness=0.714, bleu_score=0.017, rouge_score=0.166
+
+## Category: Timeline
+Q: What was the sequence of events for Apollo 13 from launch to splashdown?
+Expected answer: Apollo 13 launched on April 11, 1970; the oxygen tank failure occurred about 56 hours into the mission on April 13; the crew aborted the lunar landing and powered down the Command Module to conserve resources, using the Lunar Module as a lifeboat; after a tense return journey with limited power, water, and life support, the crew splashed down safely in the Pacific Ocean on April 17, 1970.
+System answer: The provided context does not contain a full detailed sequence of events from Apollo 13's launch to splashdown. However, it does provide information about the final phase of the mission leading to splashdown:
+
+- At approximately 79 hours 27 minutes ground elapsed time, the crew was given a pericynthion plus 2 hours maneuver. This maneuver was primarily a speed-up maneuver to return the spacecraft to Earth earlier than the normal free return trajectory would allow. The maneuver involved a velocity change of 845 feet per second. (Source 1)
+
+- The splashdown was planned to occur in the southwest Pacific, north of New Zealand, at about 142 hours 47 minutes ground elapsed time. (Source 1 and Source 3)
+
+- At the time of Earth atmospheric entry, the predicted splashdown coordinates were approximately 21 degrees 39 minutes south latitude and 165 degrees 22 minutes west longitude, with entry interface (at 400,000 feet altitude) tentatively at 28 degrees south latitude by 173 degrees 14 minutes east longitude. (Source 2 and Source 3)
+
+- The spacecraft's velocity reading before loss of signal was 35,837 feet per second with a range to go of 1791 nautical miles. (Source 2)
+
+- The retrofire burn was conducted with a throttle profile of 40 percent thrust for 21 seconds, then full throttle for the remainder of the 4 minutes and 20 seconds burn, producing the necessary velocity change for splashdown at the planned time and location. (Source 3)
+
+No information about the launch, initial mission phases, or the accident sequence is provided in the excerpts. Therefore, a complete sequence from launch to splashdown cannot be reconstructed from the given context.
+RAGAS scores: answer_relevancy=0.000, faithfulness=0.933, bleu_score=0.001, rouge_score=0.106
